@@ -28,6 +28,21 @@ Functions relevant for NISQ computing are available in `QINisq` package.
 <<QINisq`
 ```
 
+### Building and simulating a circuit
+
+`QINisq` represents a circuit as a qubit count followed by gate instructions. Qubit indices start at 1, and qubit 1 is the leftmost bit in measurement results.
+
+```mathematica
+InitQC[2];
+Q[H, {1}];
+Q[CX, {{1}, {2}}];
+state = QState[QC];             (* Bell statevector *)
+samples = QMeasure[QC, 100];    (* 100 bit-string outcomes *)
+counts = QCounts[QC, 100];      (* outcome -> count association *)
+```
+
+`QState[qc, input]` also accepts an explicit statevector or a computational basis index (zero-based). `QMeasure[state, shots]` samples an already computed statevector.
+
 Basic functionality for simulating unitary quantum walks is available in the `QIWalks` package.
 ```
 <<QIWalks`
