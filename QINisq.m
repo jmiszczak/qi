@@ -73,6 +73,9 @@ CZ::usage = "CZ[c,t,qdim] generalized controlled sz. See CX usage for more detai
 
 
 QC::usage = "QC is the default list representing the quantum computer used during the calculations. Its first element is the number of qubits. Next elements are quantum gates, added using Q function. QC is initialized and reset using InitQC. See also: Q, InitQC.";
+QState::usage = "QState[qc, input] simulates circuit qc on an input state (default |0...0>) and returns the output statevector.";
+QMeasure::usage = "QMeasure[state, shots] samples computational-basis measurement outcomes from a statevector, or QMeasure[qc, shots, input] simulates qc and samples its output. Results are bit strings, with qubit 1 on the left.";
+QCounts::usage = "QCounts[qc, shots, input] returns an association of measured bit strings to counts.";
 
 
 InitQC::usage = "InitQC[qdim,name] initializes a (virtual) quantum computer with qdim qubits of quantum memory. The name can be specified to create a quantum computer with a nono-default name. When necessary, this function will resete the initilized quantum computer.";
@@ -140,7 +143,8 @@ qiNisqHistory = {
 	{"0.0.10", "12/08/2023", "Jarek", "Better quantum computer initilization and management, fixed H gate, minor in usage messages."},
 	{"0.0.11", "16/08/2023", "Jarek", "Fixed some usage messages."},
 	{"0.0.12", "21/09/2023", "Jarek", "Improved demo file. Improved usage messages."},
-	{"0.0.13", "18/10/2023", "Jarek", "Started transpilsation, some refactoring, extended usage messages."}
+	{"0.0.13", "18/10/2023", "Jarek", "Started transpilation, some refactoring, extended usage messages."},
+	{"0.0.14", "01/12/2026", "Jarek", "Added QState, QMeaure and QCounts."}
 };  
 
 
@@ -172,20 +176,20 @@ S[] = MatrixPower[sz,1/2];
 T[] = MatrixPower[sz,1/4];
 
 
-H[] = 1/2 wh;
+H[] = wh/Sqrt[2];
 
 
 RXP[phi_,theta_]:={ {Cos[theta/2], -I Sin[theta/2] Exp[-I phi]}, {-I Sin[theta/2] Exp[I phi], Cos[theta/2]} };
 
 
-Toff = Proj[Ket[1,2]]\[CircleTimes]Proj[Ket[1,2]]\[CircleTimes]sx + (Id[4]-Proj[Ket[1,2]]\[CircleTimes]Proj[Ket[1,2]])\[CircleTimes]id;
+Toff[] = Proj[Ket[1,2]]\[CircleTimes]Proj[Ket[1,2]]\[CircleTimes]sx + (Id[4]-Proj[Ket[1,2]]\[CircleTimes]Proj[Ket[1,2]])\[CircleTimes]id;
 
 
 XX[theta_]:=Cos[theta](Id[2]\[CircleTimes]Id[2])-I Sin[theta](sx\[CircleTimes]sx);
 
 
-Gate[op_,targ_,qdim_]:=Block[{res, id},
-	res =Table[id,{qdim}];
+Gate[op_,targ_,qdim_]:=Block[{res},
+	res =Table[QI`id,{qdim}];
 	res[[Flatten[{targ}]]] = Table[op,{Flatten[{targ}]}];
 	KroneckerProduct@@res
 ];
@@ -240,36 +244,33 @@ Module[{},
 SetAttributes[Q,HoldAll];
 
 
-QRunGate[g_,ops_,qdim_]:=ToExpression[
-	StringTemplate["Gate[`OP`[],`targ`,`qdim`]"][
-		<|"OP"->g,
-		"targ"->ops ,
-		"qdim"->qdim|>]
-];
+QRunGate[g_,ops_,qdim_]:=Gate[If[MatrixQ[g],g,If[Head[g]===Symbol,g[],g]],ops,qdim];
 
 
-QRunCGate[g_,ops_,qdim_]:=ToExpression[
-	StringTemplate["`OP`[`ctrl`,`targ`,`qdim`]"][
-		<|"OP"->g,
-		"ctrl"->ops[[1]] ,
-		"targ"->ops[[2]],
-		"qdim"->qdim|>]
-];
+QRunCGate[g_,ops_,qdim_]:=If[Head[g]===Symbol,g[ops[[1]],ops[[2]],qdim],g];
 
 
 QRun[qc_]:=Block[{dim=qc[[1]]},
-(
-	Dot@@Table[
-	Switch[
-	Head[qc[[i]][[2]][[1]]],
-		(* simple gates have an integer as the (first) target *)
-		Integer, QRunGate[qc[[i]][[1]],qc[[i]][[2]],qc[[1]]],
-		(* controlled gates have a list of targets as the argument *)
-		List, QRunCGate[qc[[i]][[1]],{qc[[i]][[2,1]],qc[[i]][[2,2]]},qc[[1]]]
-		],
-	{i,2,Length[qc]}
-])
+ If[Length[qc]==1,IdentityMatrix[2^dim],Dot@@Table[
+  Switch[Head[qc[[i,2,1]]],
+   Integer,QRunGate[qc[[i,1]],qc[[i,2]],dim],
+   List,QRunCGate[qc[[i,1]],{qc[[i,2,1]],qc[[i,2,2]]},dim]
+  ],{i,2,Length[qc]}]]
 ];
+
+QState[qc_,input_:Automatic]:=Module[{v,dim=qc[[1]]},
+ v=Which[input===Automatic,UnitVector[2^dim,1],VectorQ[input],input,IntegerQ[input]&&0<=input<2^dim,UnitVector[2^dim,input+1],True,Return[$Failed]];
+ If[Length[v]!=2^dim,Return[$Failed]]; QRun[qc].v
+];
+
+QMeasure[state_?VectorQ,shots_Integer:1]:=Module[{p,n},
+ If[shots<1,Return[$Failed]]; n=Round[Log[2,Length[state]]]; If[2^n!=Length[state],Return[$Failed]];
+ p=Abs[state]^2; If[Total[p]==0,Return[$Failed]]; p=p/Total[p];
+ Table[IntegerString[RandomChoice[p->Range[0,Length[state]-1]],2,n],{shots}]
+];
+QMeasure[qc_,shots_Integer,input_:Automatic]:=QMeasure[QState[qc,input],shots];
+QCounts[qc_,shots_Integer,input_:Automatic]:=Counts[QMeasure[qc,shots,input]];
+
 
 
 QTransGate[g_,ops_,qdim_,tgr_]:=ToString[
