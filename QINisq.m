@@ -145,7 +145,7 @@ qiNisqHistory = {
 	{"0.0.12", "21/09/2023", "Jarek", "Improved demo file. Improved usage messages."},
 	{"0.0.13", "18/10/2023", "Jarek", "Started transpilation, some refactoring, extended usage messages."},
 	{"0.0.14", "01/12/2026", "Jarek", "Added QState, QMeaure and QCounts."},
-	{"0.0.15", "01/12/2026", "Jarek", "Improved QRun - full register gates."},
+	{"0.0.15", "01/12/2026", "Jarek", "Improved QRun - full register gates."}
 };  
 
 
