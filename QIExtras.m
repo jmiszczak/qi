@@ -209,9 +209,6 @@ RandomMaximallyEntangledNumericalRange::usage = "RandomMaximallyEntangledNumeric
 
 NumericalRangeBound::usage = "NumericalRangeBound[A,dx] - bound of numerical range of matrix A calculated with given step dx. Default value of dx is 0.01. Ref: Carl C. Cowen, Elad Harel, An Effective Algorithm for Computing the Numerical Range. Technical report, Dep. of Math. Purdue University, 1995.";
 
-
-GinibreMatrix::usage = "GinibreMatrix[m,n] generates a random matrix from the Ginibre ensemble. This ensemble consists of m x n matrices with independent entries where the real and imaginary parts are distributed according to a normal distribution with mean zero.";
-
 IntegrateSU2::usage = "IntegrateSU2[f,U] - gives the integral \[Integral]f dU, where dU is Haar measure on the group SU(2) - special unitary matrices of size 2. 
 \nIntegrateSU2[f,U,V,...] - gives the multiple integral  \[Integral]f dU dV dW ... on the group SU(2). 
 \nExample: Integrate squares of absolute values of elements of a random unitary matrix: IntegrateSU2[Abs[U\!\(\*SuperscriptBox[\(]\), \(2\)]\),U]"
@@ -259,7 +256,7 @@ qiExtrasHistory = {
 	{"0.0.13", "12/02/2023", "Jarek", "Documentation improvements."},
 	{"0.0.14", "27/08/2023", "Jarek", "Fixed compatibility of VandermondeMatrix (defined in Mathematica 13.2)."},
     {"0.0.15", "27/11/2026", "Jarek", "Fixed QFT normalization."},
-    {"0.0.16", "02/12/2026", "Jarek", "Added GinibreMatrix."}
+    {"0.0.16", "02/12/2026", "Jarek", "Code cleanups."}
 
 };  
 
@@ -495,9 +492,6 @@ RandomMaximallyEntangledNumericalRange[A_,noPoints_]:=Block[{ent,dim},
     dim=Dimensions[A][[1]];
     Table[ent=RandomEntangledUnitVector[dim];ent\[Conjugate] . A . ent,{noPoints}]
 ];
-
-
-GinibreMatrix[m_, n_] := RandomReal[NormalDistribution[0, 1], {m, n}];
 
 NumericalRangeBound[A_?MatrixQ,step_:0.01]:=Block[
     {w,Ath,Hth,m,s,Kth,pKp,ee,rr,mm,sm,mM,sM,e,r},
