@@ -210,6 +210,8 @@ RandomMaximallyEntangledNumericalRange::usage = "RandomMaximallyEntangledNumeric
 NumericalRangeBound::usage = "NumericalRangeBound[A,dx] - bound of numerical range of matrix A calculated with given step dx. Default value of dx is 0.01. Ref: Carl C. Cowen, Elad Harel, An Effective Algorithm for Computing the Numerical Range. Technical report, Dep. of Math. Purdue University, 1995.";
 
 
+GinibreMatrix::usage = "GinibreMatrix[m,n] generates a random matrix from the Ginibre ensemble. This ensemble consists of m x n matrices with independent entries where the real and imaginary parts are distributed according to a normal distribution with mean zero.";
+
 IntegrateSU2::usage = "IntegrateSU2[f,U] - gives the integral \[Integral]f dU, where dU is Haar measure on the group SU(2) - special unitary matrices of size 2. 
 \nIntegrateSU2[f,U,V,...] - gives the multiple integral  \[Integral]f dU dV dW ... on the group SU(2). 
 \nExample: Integrate squares of absolute values of elements of a random unitary matrix: IntegrateSU2[Abs[U\!\(\*SuperscriptBox[\(]\), \(2\)]\),U]"
@@ -256,7 +258,9 @@ qiExtrasHistory = {
 	{"0.0.12", "12/04/2021", "Jarek", "Truncated fidelities moved to a new subpackage."},
 	{"0.0.13", "12/02/2023", "Jarek", "Documentation improvements."},
 	{"0.0.14", "27/08/2023", "Jarek", "Fixed compatibility of VandermondeMatrix (defined in Mathematica 13.2)."},
-    {"0.0.15", "27/11/2026", "Jarek", "Fixed QFT normalization."}
+    {"0.0.15", "27/11/2026", "Jarek", "Fixed QFT normalization."},
+    {"0.0.16", "02/12/2026", "Jarek", "Added GinibreMatrix."}
+
 };  
 
 
@@ -282,15 +286,11 @@ KroneckerDeltaMatrix[m_,n_,dim_]:=Block[{mtx},
 
 PauliMatrices = GeneralizedPauliMatrices[2];
 
-
 GellMannMatrices = GeneralizedPauliMatrices[3];
-
 
 UpperTriangularOnes[rn_,dim_]:=Table[If[i<j&&j-i<rn+1,1,0],{i,1,dim},{j,1,dim}];
 
-
 UpperBandOnes[bandNo_,dim_]:=Table[If[i<j&&j-i==bandNo,1,0],{i,1,dim},{j,1,dim}];
-
 
 Swap[dim_]:=Plus@@Flatten[Table[KroneckerProduct[Ketbra[i,j,Sqrt[dim]],Ketbra[j,i,Sqrt[dim]]],{i,0,Sqrt[dim]-1},{j,0,Sqrt[dim]-1}],1];
 
@@ -308,7 +308,6 @@ GeneralizedPauliX[d_]:=Sum[Ketbra[Mod[j-1,d],j,d],{j,0,d-1}];
 
 GeneralizedPauliZ[d_]:=DiagonalMatrix[Table[Exp[2\[Pi]*I*j/d],{j,0,d-1}]];
 
-
 Ket[label_,dim_]:=Block[{vec},
     If[label<dim,
         vec =Table[0,{dim}];
@@ -320,42 +319,37 @@ Ket[label_,dim_]:=Block[{vec},
 ];
 Ket::argerr = "Requested index `1` not smaller than dimension of vector: `2`.";
 
-
 Ketbra[i_,j_,dim_]:=KroneckerProduct[Ket[i,dim],Ket[j,dim]];
-Ketbra[v1_?VectorQ,v2_?VectorQ]:={v1}\[ConjugateTranspose]\[CircleTimes]{v2};
 
+Ketbra[v1_?VectorQ,v2_?VectorQ]:={v1}\[ConjugateTranspose]\[CircleTimes]{v2};
 
 KetFromDigits[l_List,b_:2]:=Ket[FromDigits[l,b],b^Length[l]];
 
-
 KetFromDigits[str_String,b_:2]:=Block[{l=IntegerDigits[FromDigits[str,b],b,Length[Characters[str]]]},KetFromDigits[l,b]];
 
-
 MaxMix[n_Integer]:=(1/n)*IdentityMatrix[n];
-
 
 MaxEnt[dim_]:=Block[{subDim=Sqrt[dim]},
   If[IntegerQ[subDim],1/Sqrt[subDim] Plus@@Table[Ket[i,subDim]\[CircleTimes]Ket[i,subDim],{i,0,subDim-1}]]
 ];
 
-
 WernerState[dim_,p_]:=Block[{subDim=Sqrt[dim]},
-If[IntegerQ[subDim],
-    p Proj[MaxEnt[dim]] + (1-p)*MaxMix[dim],
-    Message[WernerState::argerr,dim];
-]
+    If[IntegerQ[subDim],
+        p Proj[MaxEnt[dim]] + (1-p)*MaxMix[dim],
+        Message[WernerState::argerr,dim];
+    ]
 ];
+
 WernerState::argerr = "The first `1` argument is not a perfect square.";
 
-
 IsotropicState[dim_,p_]:=Block[{subDim=Sqrt[dim]},
-If[IntegerQ[subDim],
-    p Proj[MaxEnt[dim]] + (1-p)/(subDim^2-1)(IdentityMatrix[dim]-Proj[MaxEnt[dim]]),
-    Message[WernerState::argerr,dim];
-]
+    If[IntegerQ[subDim],
+        p Proj[MaxEnt[dim]] + (1-p)/(subDim^2-1)(IdentityMatrix[dim]-Proj[MaxEnt[dim]]),
+        Message[WernerState::argerr,dim];
+    ]
 ];
-IsotropicState::argerr = "The first `1` argument is not a perfect square.";
 
+IsotropicState::argerr = "The first `1` argument is not a perfect square.";
 
 ReshufflePermutation[dim1_,dim2_]:=Block[{initPos},
     initPos=Flatten[Reshuffle[Partition[Range[dim1*dim1*dim2*dim2],dim1*dim2],{dim1,dim2},{dim1,dim2}]];
@@ -368,7 +362,6 @@ ReshufflePermutationPrim[dim1_,dim2_]:=Block[{initPos},
     Table[UnitVector[dim1*dim1*dim2*dim2,Position[initPos,i][[1,1]]],{i,1,dim1*dim1*dim2*dim2}]
 ];
 
-
 ReshufflePrim[\[Rho]_]:=Block[{dim},
     dim = Sqrt[Length[\[Rho]]];
     If[And [SquareMatrixQ[\[Rho]] , IntegerQ[dim]] ,
@@ -377,24 +370,20 @@ ReshufflePrim[\[Rho]_]:=Block[{dim},
         Message[ReshufflePrim::argerr]
     ]
 ]
+
 ReshufflePrim::argerr = "ReshufflePrim works only for square matrices of dimension \!\(\*SuperscriptBox[\"d\", \"2\"]\)\[Times]\!\(\*SuperscriptBox[\"d\", \"2\"]\), where d is an Integer, for other dimensions use Reshuffle with extra parameters";
 
 ReshufflePrim[A_,{n_,m_}]:=Flatten[
     Table[Flatten[Part[A,1+i1;;n[[2]]+i1,1+i2;;m[[2]]+i2]\[Transpose]],{i2,0,m[[1]]*m[[2]]-1,m[[2]]},{i1,0,n[[1]]*n[[2]]-1,n[[2]]}]
 ,1]\[Transpose];
 
-
-
 IdentityChannel=Function[{dim,\[Rho]},IdentityMatrix[dim] . \[Rho]];
 
-
 TransposeChannel=Function[{dim,\[Rho]},IdentityMatrix[dim] . \[Rho]\[Transpose]];
-
 
 DepolarizingChannel=Function[{dim,p,\[Rho]},(1-p) IdentityMatrix[dim] . \[Rho]+(p) Tr[\[Rho]]MaxMix[dim]];
 
 HolevoWernerChannel=Function[{dim,p,\[Rho]},( p \[Rho]\[Transpose]+ (1-p)Tr[\[Rho]]MaxMix[dim])];
-
 
 GeneralizedPauliKraus[d_,p_]:= Flatten[Table[Sqrt[ p[[i+1]][[j+1]]] (MatrixPower[GeneralizedPauliX[d],i] . MatrixPower[GeneralizedPauliZ[d],j])\[ConjugateTranspose],{i,0,d-1},{j,0,d-1}],1];
 
@@ -414,37 +403,26 @@ EntanglementOfFormation4[rho_] := Block[{h},
 
 Negativity[\[Rho]_, {m_, n_}] := Plus@@Abs[Select[Eigenvalues[PartialTranspose[\[Rho], {m, n}, {1}]], # < 0 &]];
 
-
 (* ::Subsection::Closed:: *)
 (*One-qubit quantum channels*)
 
-
 QubitBitflipChannel=Function[{p,\[Rho]},(1-p) id . \[Rho]+p sx . \[Rho] . sx\[ConjugateTranspose]];
-
 
 QubitPhaseflipChannel=Function[{p,\[Rho]},(1-p) id . \[Rho]+p sz . \[Rho] . sz\[ConjugateTranspose]];
 
-
 QubitBitphaseflipChannel=Function[{dim,p,\[Rho]},(1-p) id . \[Rho]+p sy . \[Rho] . sy\[ConjugateTranspose]];
-
 
 QubitDepolarizingKraus[p_]:={\[Sqrt](1-3p/4)*id,\[Sqrt](p/4)*sx,\[Sqrt](p/4)*sy,\[Sqrt](p/4)*sz};
 
-
 QubitDecayKraus[p_]:={ {{1,0},{0,\[Sqrt](1-p)}} , {{0,\[Sqrt]p},{0,0}} };
-
 
 QubitPhaseKraus[p_]:={ {{1,0},{0,\[Sqrt](1-p)}} , {{0,0},{0,\[Sqrt]p}} };
 
-
 QubitBitflipKraus[p_]:={ \[Sqrt](1-p)*id,\[Sqrt]p*sx};
-
 
 QubitPhaseflipKraus[p_]:={\[Sqrt](1-p)*id,\[Sqrt]p*sz};
 
-
 QubitBitphaseflipKraus[p_]:={\[Sqrt](1-p)*id,\[Sqrt]p*sy};
-
 
 QubitDynamicalMatrix[kx_,ky_,kz_,nx_,ny_,nz_]:= 1/2{
     {1 + nz + kz, 0, kx + I ky, nx + ny},
@@ -453,44 +431,34 @@ QubitDynamicalMatrix[kx_,ky_,kz_,nx_,ny_,nz_]:= 1/2{
     {nx + ny, kx - I ky, 0, 1 + nz - kz}
 }
 
-
 QubitDaviesSuperoperator[a_,c_,p_]:={{1 - a,0,0,(a*p)/(1-p) },{0,c,0,0},{0,0,c,0},{a,0,0,1-(a*p)/(1-p)}};
-
 
 (* ::Subsection::Closed:: *)
 (*One-qutrit channels*)
 
-
 QutritSpontaneousEmissionKraus[A1_,A2_,t_]:={{{1,0,0},{0,Exp[-(A1*t/2)],0},{0,0,Exp[-(A2*t/2)]}},{{0,Sqrt[1-Exp[-(A1*t)]],0},{0,0,0},{0,0,0}},{{0,0,Sqrt[1-Exp[-(A2*t)]]},{0,0,0},{0,0,0}}};
-
 
 (* ::Subsection::Closed:: *)
 (*Entropy*)
 
-
 Log0[x_]:=If[x==0,0,Log[2,x]];
 SetAttributes[Log0,Listable];
 
-
 \[Eta][x_]:= -x Log[2,x];
 
-
 \[Eta]2[x_]:= -x Log[2,x] - (1-x)Log[2,1-x];
-
 
 QuantumEntropy[m_]:=Block[{eigvals,qe},eigvals=Chop[Eigenvalues[m]];
     qe=Sum[eigvals[[i]] Log0[eigvals[[i]]],{i,1,Length[eigvals]}];
     - Chop[qe]
 ];
 
-
 QuantumChannelEntropy[ch_List]:=QuantumEntropy[Jamiolkowski[ch]];
-QuantumChannelEntropy[fun_Function,dim_Integer]:=QuantumEntropy[Jamiolkowski[fun,dim]];
 
+QuantumChannelEntropy[fun_Function,dim_Integer]:=QuantumEntropy[Jamiolkowski[fun,dim]];
 
 (* ::Subsection:: *)
 (*Distribution of eigenvalues*)
-
 
 \[Delta][a_,type_:"Dirac"] := Switch[type,
     "Dirac", DiracDelta[a],
@@ -505,37 +473,31 @@ If[$VersionNumber < 13.2,
 
 ProdSum[l_]:=Times@@Flatten[Table[Table[l[[i]] + l[[j]], {i, 1, j - 1}], {j, 2, Length[l]}]];
 
-
 ProdDiff2[l_]:=Block[{x},Discriminant[Times@@Table[(x-l[[i]]),{i,1,Length[l]}],x]];
 
-
 ProbBuresNorm[N_]:=2^(N^2-N) Gamma[N^2/2]/(\[Pi]^(N/2) Product[Gamma[j+1],{j,1,N}]);
-
 
 ProbBures[l_,delta_:"Dirac"]:=FullSimplify[ProbBuresNorm[Length[l]] \[Delta][\!\(
 \*SubsuperscriptBox[\(\[Sum]\), \(i = 1\), \(Length[l]\)]\(l[\([i]\)]\)\)-1,delta]/\[Sqrt](\!\(
 \*SubsuperscriptBox[\(\[Product]\), \(i = 1\), \(Length[l]\)]\(l[\([i]\)]\)\)) Det[VandermondeMatrix[l]]^2/ProdSum[l]];
 
-
 ProbHSNorm[N_]:=Gamma[N^2]/Product[Gamma[N-j] Gamma[N-j+1],{j,0,N-1}];
-
 
 ProbHS[l_,delta_:"Dirac"]:=ProbHSNorm[Length[l]]\[Delta][1-(Plus@@l),delta] Det[VandermondeMatrix[l]]^2;
 
-
 RandomProductKet[n_?ListQ]:=Flatten[Fold[KroneckerProduct[#1,RandomKet[#2]]&,{1},n]];
-
 
 RandomProductNumericalRange[A_,sys_,noPoints_:1]:=Block[{prod},
     Table[prod=RandomProductKet[sys];Tr[Proj[prod] . A],{noPoints}]
 ];
-
 
 RandomMaximallyEntangledNumericalRange[A_,noPoints_]:=Block[{ent,dim},
     dim=Dimensions[A][[1]];
     Table[ent=RandomEntangledUnitVector[dim];ent\[Conjugate] . A . ent,{noPoints}]
 ];
 
+
+GinibreMatrix[m_, n_] := RandomReal[NormalDistribution[0, 1], {m, n}];
 
 NumericalRangeBound[A_?MatrixQ,step_:0.01]:=Block[
     {w,Ath,Hth,m,s,Kth,pKp,ee,rr,mm,sm,mM,sM,e,r},
@@ -567,14 +529,14 @@ Flatten[w,2]
 
 
 IntegrateSU2[f_,list__]:=Block[{variables,matrices,matricesCT,matricesC,replacement,range,func},
-variables=Map[SymbolicVector[#,3]&,{list}];
-matrices=Map[Unitary2Euler[0,ArcSin[Sqrt[#[[1]]]],#[[2]],#[[3]]]&, variables];
-matricesCT=Map[Unitary2Euler[0,-ArcSin[Sqrt[#[[1]]]],-#[[2]],#[[3]]]&, variables];
-matricesC=Map[Unitary2Euler[0,ArcSin[Sqrt[#[[1]]]],-#[[2]],-#[[3]]]&, variables];
-replacement = Join[ Map[#[[1]]-> #[[2]]&,{{list},matrices}\[Transpose]], Map[#[[1]]\[ConjugateTranspose]-> #[[2]]&,{{list},matricesCT}\[Transpose]],Map[Conjugate[#[[1]]]-> #[[2]]&,{{list},matricesC}\[Transpose]]];
-range=Flatten[Map[{{#[[1]],0,1},{#[[2]],0,2 * \[Pi]},{#[[3]],0,2 *\[Pi]}}&, variables],1];
-func = Expand[f/.replacement];
-1/(2*\[Pi])^(2 *Length[{list}])* Apply[Integrate[func,##]&,range]
+    variables=Map[SymbolicVector[#,3]&,{list}];
+    matrices=Map[Unitary2Euler[0,ArcSin[Sqrt[#[[1]]]],#[[2]],#[[3]]]&, variables];
+    matricesCT=Map[Unitary2Euler[0,-ArcSin[Sqrt[#[[1]]]],-#[[2]],#[[3]]]&, variables];
+    matricesC=Map[Unitary2Euler[0,ArcSin[Sqrt[#[[1]]]],-#[[2]],-#[[3]]]&, variables];
+    replacement = Join[ Map[#[[1]]-> #[[2]]&,{{list},matrices}\[Transpose]], Map[#[[1]]\[ConjugateTranspose]-> #[[2]]&,{{list},matricesCT}\[Transpose]],Map[Conjugate[#[[1]]]-> #[[2]]&,{{list},matricesC}\[Transpose]]];
+    range=Flatten[Map[{{#[[1]],0,1},{#[[2]],0,2 * \[Pi]},{#[[3]],0,2 *\[Pi]}}&, variables],1];
+    func = Expand[f/.replacement];
+    1/(2*\[Pi])^(2 *Length[{list}])* Apply[Integrate[func,##]&,range]
 ];
 
 
