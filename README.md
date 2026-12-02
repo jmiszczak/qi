@@ -52,9 +52,14 @@ Needs["QIWalks`"]
 ```
 **Note:** `QIWalks` is still under developement.
 
+## Examples
+
+Wolfram Language scripts with usage exmples for `QI` and `QINisq` can be found in `demos/`.
+
 ## Documentation
 
-Documentation, including description of all functions, is available in `doc` subdirectory.
+Documentation, including the description of all functions, is available in `docs` subdirectory.
+
 
 ## Cite us
 
