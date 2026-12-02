@@ -145,7 +145,8 @@ qiNisqHistory = {
 	{"0.0.12", "21/09/2023", "Jarek", "Improved demo file. Improved usage messages."},
 	{"0.0.13", "18/10/2023", "Jarek", "Started transpilation, some refactoring, extended usage messages."},
 	{"0.0.14", "01/12/2026", "Jarek", "Added QState, QMeaure and QCounts."},
-	{"0.0.15", "01/12/2026", "Jarek", "Improved QRun - full register gates."}
+	{"0.0.15", "01/12/2026", "Jarek", "Improved QRun - full register gates."},
+	{"0.0.16", "02/12/2026", "Jarek", "Fixed execution order in QRun"}
 };  
 
 
@@ -252,7 +253,7 @@ QRunCGate[g_,ops_,qdim_]:=If[Head[g]===Symbol,g[ops[[1]],ops[[2]],qdim],g];
 
 
 QRun[qc_]:=Block[{dim=qc[[1]]},
- If[Length[qc]==1,IdentityMatrix[2^dim],Dot@@Table[
+ If[Length[qc]==1,IdentityMatrix[2^dim],Dot@@Reverse@Table[
   If[qc[[i,2]]===All,qc[[i,1]],
    Switch[Head[qc[[i,2,1]]],
     Integer,QRunGate[qc[[i,1]],qc[[i,2]],dim],
