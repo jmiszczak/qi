@@ -6,9 +6,11 @@
 
 QI is a package written in Wolfram Language, which is used by Mathematica computer algebra system. The package is developed to support symbolic analysis of quantum states and operations.
 
-## Basic usage
+## Installation
 
-Package functionality is defined in the `QI.m`, `QIExtras.m`, `QINisq.m`, and `QIWalks.m` files, which should be placed in the `Applications` subdirectory of the `.Mathematica` directory (on Unix-based systems).
+Package functionality is defined in the `QI.m`, `QIExtras.m`, `QINisq.m`, and `QIWalks.m` files, which should be placed in the `Applications` subdirectory of the `.Mathematica` or `.Wolfram` directory (on Unix-based systems). For exmaple, with [Wolfram Language 15.0.0 Engine](https://www.wolfram.com/engine/) for Linux installed, the apropriate directory is `$HOME/.Wolfram/Wolfram/15.0/Application`. 
+
+## Basic usage
 
 The main package can be loaded as
 
@@ -18,7 +20,7 @@ Needs["QI"`]
 
 ## QIExtras - additional functions
 
-Less common functionality is available in `QIExtras` package
+Less common functionality is available in `QIExtras` package.
 
 ```mathematica
 Needs["QIExtras`"]
@@ -51,6 +53,13 @@ Basic functionality for simulating unitary quantum walks is available in the `QI
 Needs["QIWalks`"]
 ```
 **Note:** `QIWalks` is still under developement.
+
+## Usage examples
+
+Directory `demos/` insludes serveral usega exmaples for `QI.m`, `QIExtras.m` and `QINisq.m`.
+
+**Note:** The provided usage exmaples assuem that [Wolframsc Script](https://www.wolfram.com/wolframscript/) is installed as `/usr/local/bin/wolframscript`.
+
 
 ## Documentation
 
