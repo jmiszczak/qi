@@ -1,6 +1,6 @@
 # Demo scripts
 
-Scrips in this directory demonstarathe the usage `QI`, `QIExtras` and `QINisq`.
+Scripts in this directory demonstrate functionalities provided by `QI`, `QIExtras` and `QINisq`.
 
 The scripts can be run with `WolframKernel -script <name>.wl`, or use the WolframScript command shown in each script's shebang. The examples require the QI package files to be available on `$Path`. See **Installation** section in [REDME.md file in the main directory](../README.md).
 
