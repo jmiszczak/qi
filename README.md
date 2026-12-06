@@ -72,7 +72,7 @@ Needs["QIWalks`"]
 
 ## Usage examples
 
-The `demos/` directory includes several usage examples for `QI.m`, `QIExtras.m`, and `QINisq.m`.
+The [`demos/`](demos/) directory includes several usage examples for `QI.m`, `QIExtras.m`, and `QINisq.m`. Description of examples can be found in [README.md in demos/](demos/README.md).
 
 **Note:** The provided usage examples assume that [WolframScript](https://www.wolfram.com/wolframscript/) is installed at `/usr/local/bin/wolframscript`.
 
