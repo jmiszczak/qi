@@ -4,29 +4,43 @@
 
 # QI
 
-QI is a package written in Wolfram Language, which is used by Mathematica computer algebra system. The package is developed to support symbolic analysis of quantum states and operations.
+QI is a package written in the Wolfram Language for the Mathematica computer algebra system. It supports symbolic analysis of quantum states and operations.
 
 ## Installation
 
-Package functionality is defined in the `QI.m`, `QIExtras.m`, `QINisq.m`, and `QIWalks.m` files, which should be placed in the `Applications` subdirectory of the `.Mathematica` or `.Wolfram` directory (on Unix-based systems). For exmaple, with [Wolfram Language 15.0.0 Engine](https://www.wolfram.com/engine/) for Linux installed, the apropriate directory is `$HOME/.Wolfram/Wolfram/15.0/Application`. 
+Package functionality is defined in the `QI.m`, `QIExtras.m`, `QINisq.m`, and `QIWalks.m` files. Place them in the `Applications` subdirectory of the `.Mathematica` or `.Wolfram` directory on Unix-based systems. For example, with [Wolfram Engine 15.0](https://www.wolfram.com/engine/) for Linux, the appropriate directory is `$HOME/.Wolfram/Wolfram/15.0/Applications`.
 
 ## Basic usage
 
 The main package can be loaded as
 
 ```mathematica
-Needs["QI"`]
+Needs["QI`"]
+```
+
+For example, `QI` can generate a random mixed state and calculate its von Neumann entropy:
+
+```mathematica
+rho = RandomState[2];
+QuantumEntropy[rho]
 ```
 
 ## QIExtras - additional functions
 
-Less common functionality is available in `QIExtras` package.
+Additional functions are available in the `QIExtras` package.
 
 ```mathematica
 Needs["QIExtras`"]
 ```
 
-## QINIsq - building and simulating quantum circuits
+For example, `QIExtras` provides computational-basis kets and maximally mixed states:
+
+```mathematica
+Ket[1, 2]       (* |1> in a two-dimensional space *)
+MaxMix[2]       (* maximally mixed qubit state *)
+```
+
+## QINisq - building and simulating quantum circuits
 
 Functions relevant for NISQ computing are available in `QINisq` package.
 ```mathematica
@@ -52,13 +66,13 @@ Basic functionality for simulating unitary quantum walks is available in the `QI
 ```mathematica
 Needs["QIWalks`"]
 ```
-**Note:** `QIWalks` is still under developement.
+**Note:** `QIWalks` is still under development.
 
 ## Usage examples
 
-Directory `demos/` insludes serveral usega exmaples for `QI.m`, `QIExtras.m` and `QINisq.m`.
+The `demos/` directory includes several usage examples for `QI.m`, `QIExtras.m`, and `QINisq.m`.
 
-**Note:** The provided usage exmaples assuem that [Wolframsc Script](https://www.wolfram.com/wolframscript/) is installed as `/usr/local/bin/wolframscript`.
+**Note:** The provided usage examples assume that [WolframScript](https://www.wolfram.com/wolframscript/) is installed at `/usr/local/bin/wolframscript`.
 
 
 ## Documentation
