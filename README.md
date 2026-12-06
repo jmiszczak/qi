@@ -8,7 +8,9 @@ QI is a package written in the Wolfram Language for the Mathematica computer alg
 
 ## Installation
 
-Package functionality is defined in the `QI.m`, `QIExtras.m`, `QINisq.m`, and `QIWalks.m` files. Place them in the `Applications` subdirectory of the `.Mathematica` or `.Wolfram` directory on Unix-based systems. For example, with [Wolfram Engine 15.0](https://www.wolfram.com/engine/) for Linux, the appropriate directory is `$HOME/.Wolfram/Wolfram/15.0/Applications`.
+Package functionality is defined in the `QI.m`, `QIExtras.m`, `QINisq.m`, and `QIWalks.m` files. Place them in the `Applications` subdirectory of the `.Mathematica`, `.Wolfram` or `.WolframEngine` directory on Unix-based systems. For example, with [Wolfram Engine 15.0](https://www.wolfram.com/engine/) for Linux, the appropriate directory is `$HOME/.WolframEngine/Application`.
+
+**Note:** Check the value of `$Path` variable, gives includes the list of directories to search in attempting to find an external files.
 
 ## Basic usage
 
