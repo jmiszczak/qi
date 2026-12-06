@@ -1,4 +1,4 @@
-
+#!/usr/local/bin/wolframscript -format OutputForm -f
 Needs["QINisq`"]
 
 InitQC[3]

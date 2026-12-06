@@ -1,5 +1,5 @@
+#!/usr/local/bin/wolframscript -format OutputForm -f
 (* Grover search on three qubits using QINisq statevector simulation. *)
-$Path = Prepend[$Path, DirectoryName[$InputFileName]];
 Needs["QINisq`"];
 
 nQubits = 3;

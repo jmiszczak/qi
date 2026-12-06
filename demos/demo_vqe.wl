@@ -1,5 +1,5 @@
+#!/usr/local/bin/wolframscript  -format OutputForm -f
 (* Simple statevector VQE example using QINisq. *)
-$Path = Prepend[$Path, DirectoryName[$InputFileName]];
 Needs["QINisq`"];
 
 (* Hamiltonian: H = Z1 Z2 + 0.7 X1 + 0.3 Z2. *)
