@@ -4,6 +4,12 @@ Scripts in this directory demonstrate functionalities provided by `QI`, `QIExtra
 
 The scripts can be run with `WolframKernel -script <name>.wl`, or use the WolframScript command shown in each script's shebang. The examples require the QI package files to be available on `$Path`. See **Installation** section in [REDME.md file in the main directory](../README.md).
 
+You can also run scripts from the Wolfram session using
+```mathematica
+Get["demo_name.wl"]
+```
+
+
 | Script | Description |
 | --- | --- |
 | `demo_basic.wl` | Introduces QI with computational-basis and Bell states, density matrices, and a bit-flip channel. |
